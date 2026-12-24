@@ -10,11 +10,12 @@ import { summaryRequestCount, uniqueSummaryChunks } from "@/lib/summary/batching
 import { generatePdfSummary } from "@/lib/summary/generate";
 import { DocumentDetails } from "@/components/pdf/document-details";
 
-export function SummaryPanel({ documents, loading, storageError, initialDocumentId }: {
+export function SummaryPanel({ documents, loading, storageError, initialDocumentId, embedded = false }: {
   documents: LocalDocument[];
   loading: boolean;
   storageError: string;
   initialDocumentId?: string;
+  embedded?: boolean;
 }) {
   const [selectedId, setSelectedId] = useState(initialDocumentId ?? "");
   const [consent, setConsent] = useState(false);
@@ -63,7 +64,7 @@ export function SummaryPanel({ documents, loading, storageError, initialDocument
 
   return (
     <>
-      <div className="welcome"><h1>Summarize PDF</h1><p>Turn your document into a concise study overview.</p></div>
+      {!embedded ? <div className="welcome"><h1>Summarize PDF</h1><p>Turn your document into a concise study overview.</p></div> : null}
       {storageError ? <p className="upload-error" role="alert">{storageError}</p> : null}
       {loading ? <p role="status">Loading documents…</p> : !selected ? (
         <div className="empty-panel"><span className="action-icon"><FileText size={21} aria-hidden="true" /></span>
@@ -73,7 +74,7 @@ export function SummaryPanel({ documents, loading, storageError, initialDocument
       ) : (
         <>
           <section className="summary-panel" aria-label="Summary settings">
-            <div className="chat-toolbar">
+            {!embedded ? <div className="chat-toolbar">
               <label>Document
                 <select value={selected.id} disabled={running} onChange={(event) => {
                   setSelectedId(event.target.value); setResult(null); setError(""); setCompleted(0); setConsent(false);
@@ -81,7 +82,7 @@ export function SummaryPanel({ documents, loading, storageError, initialDocument
                   {documents.map((document) => <option key={document.id} value={document.id}>{document.title}</option>)}
                 </select>
               </label>
-            </div>
+            </div> : null}
             <div className="chat-form">
               <p className="summary-info">{count ? `This summary may use about ${count} Gemini request${count === 1 ? "" : "s"}.` : "This PDF has no extractable text. Image-only pages require OCR."}</p>
               <label className="consent-label"><input type="checkbox" checked={consent} disabled={running} onChange={(event) => setConsent(event.target.checked)} /> I understand that PDF excerpts and intermediate summaries are sent to Google Gemini.</label>

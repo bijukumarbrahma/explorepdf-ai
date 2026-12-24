@@ -301,3 +301,80 @@ button:disabled { opacity: .55; cursor: not-allowed; transform: none; }
 .summary-results h2 { font-size: 21px; font-weight: 700; letter-spacing: -.035em; }
 .summary-item { padding: 15px; border: 1px solid var(--line); border-radius: 10px; background: #faf9ff; line-height: 1.6; overflow-wrap: anywhere; }
 .summary-item p { white-space: pre-wrap; }
+
+/* The PDF workspace fills the available area while its conversation scrolls. */
+.main-content:has(.pdf-workspace) {
+  max-width: none; height: calc(100dvh - 72px); min-height: 0;
+  padding: clamp(12px, 1.8vw, 28px); gap: 0;
+}
+.pdf-workspace {
+  display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0;
+  border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
+  background: white; box-shadow: 0 4px 20px #29305b0b;
+}
+.pdf-workspace-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 18px;
+  padding: 18px clamp(18px, 2.5vw, 36px); border-bottom: 1px solid var(--line);
+}
+.pdf-workspace-heading { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.pdf-workspace-icon {
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px;
+  color: var(--purple); background: #efecff; border-radius: 12px;
+}
+.pdf-workspace-heading h1 { font-size: clamp(21px, 2vw, 28px); font-weight: 730; letter-spacing: -.045em; line-height: 1.2; }
+.pdf-workspace-heading p { margin-top: 3px; color: var(--muted); font-size: 14px; }
+.pdf-workspace-select { display: flex; flex-direction: column; gap: 4px; min-width: 0; width: min(36%, 340px); }
+.pdf-workspace-select span { color: var(--muted); font-size: 12px; font-weight: 650; }
+.pdf-workspace-select select {
+  width: 100%; min-width: 0; padding: 9px 12px; border: 1px solid var(--line);
+  border-radius: 9px; color: var(--ink); background: #faf9ff; text-overflow: ellipsis;
+}
+.pdf-workspace-nav {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px clamp(18px, 2.5vw, 36px); border-bottom: 1px solid var(--line);
+}
+.pdf-view-switch { display: inline-flex; padding: 3px; gap: 3px; background: #f3f2fa; border-radius: 10px; }
+.pdf-view-switch button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 8px 13px; border: 1px solid transparent; border-radius: 8px;
+  color: var(--muted); font-size: 14px; font-weight: 650;
+}
+.pdf-view-switch button[aria-pressed="true"] { color: var(--purple-dark); background: white; border-color: var(--line); box-shadow: 0 1px 3px #24203912; }
+.pdf-chat-view { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.pdf-chat-view[hidden], .pdf-summary-view[hidden] { display: none; }
+.pdf-chat-tools { display: flex; justify-content: flex-end; padding: 10px clamp(18px, 2.5vw, 36px) 0; }
+.pdf-chat-tools button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; font-size: 12px; }
+.pdf-workspace .chat-messages {
+  flex: 1; min-height: 0; max-height: none; overflow-y: auto; overscroll-behavior: contain;
+  padding: 18px clamp(18px, 4vw, 64px) 24px; gap: 20px;
+}
+.pdf-workspace .chat-message { padding: 16px 20px; }
+.pdf-workspace .chat-empty { max-width: 440px; gap: 12px; line-height: 1.55; }
+.pdf-workspace .chat-empty svg { width: 52px; height: 52px; padding: 12px; border-radius: 15px; background: #efecff; }
+.pdf-workspace .chat-empty strong { font-size: 20px; letter-spacing: -.03em; }
+.pdf-workspace .chat-form { flex: none; padding: 14px clamp(18px, 2.5vw, 36px) max(16px, env(safe-area-inset-bottom)); background: #fff; }
+.pdf-workspace .chat-input-row input { min-height: 46px; background: #faf9ff; }
+.pdf-workspace .chat-input-row .primary-button { min-height: 46px; }
+.pdf-summary-view { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: clamp(18px, 3vw, 36px); }
+.pdf-summary-view .summary-panel, .pdf-summary-view .summary-results { max-width: 900px; margin: 0 auto; }
+.pdf-summary-view .summary-panel { margin-bottom: 20px; }
+.pdf-summary-view .summary-results { gap: 18px; padding: clamp(18px, 2.5vw, 32px); }
+.pdf-summary-view .summary-item { background: #faf9ff; line-height: 1.7; }
+
+@media (max-width: 850px) {
+  .main-content:has(.pdf-workspace) { height: calc(100dvh - 123px); padding: 10px; }
+}
+@media (max-width: 600px) {
+  .pdf-workspace { border-radius: 13px; }
+  .pdf-workspace-header { align-items: stretch; flex-direction: column; gap: 10px; padding: 12px 14px; }
+  .pdf-workspace-icon { width: 36px; height: 36px; border-radius: 10px; }
+  .pdf-workspace-heading p { display: none; }
+  .pdf-workspace-select { width: 100%; }
+  .pdf-workspace-select select { padding: 7px 10px; }
+  .pdf-workspace-nav { padding: 8px 10px; gap: 6px; flex-wrap: wrap; }
+  .pdf-view-switch button { padding: 7px 9px; }
+  .pdf-workspace-nav .primary-button { padding: 0 10px; font-size: 13px; }
+  .pdf-workspace .chat-message { padding: 12px 14px; }
+  .pdf-workspace .chat-form { padding: 10px 12px max(12px, env(safe-area-inset-bottom)); gap: 8px; }
+  .pdf-workspace .chat-input-row .primary-button { padding: 0 10px; }
+}

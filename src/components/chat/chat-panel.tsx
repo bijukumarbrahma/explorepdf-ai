@@ -2,11 +2,12 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowUp, FileText, LoaderCircle, MessageCircle, Trash2 } from "lucide-react";
+import { ArrowUp, BookOpen, FileText, LoaderCircle, MessageCircle, Trash2 } from "lucide-react";
 import { chunkPages, retrieveChunks } from "@/lib/rag/retrieval";
 import type { LocalDocument } from "@/lib/pdf/types";
 import type { ChatHistory, ChatMessage, Citation } from "@/lib/chat/types";
 import { DocumentDetails } from "@/components/pdf/document-details";
+import { SummaryPanel } from "@/components/summary/summary-panel";
 
 const SESSION_KEY = "explorepdf-chat-session";
 
@@ -25,9 +26,17 @@ export function ChatPanel({ documents, loading, storageError, initialDocumentId 
   const [error, setError] = useState("");
   const [sourcePage, setSourcePage] = useState<number | null>(null);
   const [sessionReady, setSessionReady] = useState(false);
+  const [view, setView] = useState<"chat" | "summary">("chat");
+  const conversation = useRef<HTMLDivElement>(null);
   const selected = documents.find((doc) => doc.id === selectedId) ?? documents[0];
   const messages = selected ? history[selected.id] ?? [] : [];
   const chunks = useMemo(() => chunkPages(selected?.pageTexts ?? []), [selected]);
+
+  useEffect(() => {
+    if (view === "chat" && conversation.current) {
+      conversation.current.scrollTop = conversation.current.scrollHeight;
+    }
+  }, [messages.length, pending, selected?.id, view]);
 
   useEffect(() => {
     // Wait until the browser is mounted before reading session storage.
@@ -96,7 +105,7 @@ export function ChatPanel({ documents, loading, storageError, initialDocumentId 
 
   return (
     <>
-      <div className="welcome"><h1>Chat with PDF</h1><p>Ask questions grounded in your document.</p></div>
+      {!selected ? <div className="welcome"><h1>Chat with PDF</h1><p>Ask questions grounded in your document.</p></div> : null}
       {storageError ? <p className="upload-error" role="alert">{storageError}</p> : null}
       {loading ? <p role="status">Loading documents…</p> : !selected ? (
         <div className="empty-panel"><span className="action-icon"><FileText size={21} aria-hidden="true" /></span>
@@ -104,16 +113,28 @@ export function ChatPanel({ documents, loading, storageError, initialDocumentId 
           <Link className="primary-button" href="/documents">Go to My Documents</Link>
         </div>
       ) : (
-        <section className="chat-panel" aria-label="PDF chat">
-          <div className="chat-toolbar">
-            <label>Document
-              <select value={selected.id} disabled={pending} onChange={(event) => { setSelectedId(event.target.value); setError(""); setQuestion(""); }}>
+        <section className="pdf-workspace" aria-label="PDF workspace">
+          <header className="pdf-workspace-header">
+            <div className="pdf-workspace-heading">
+              <span className="pdf-workspace-icon"><FileText size={23} aria-hidden="true" /></span>
+              <div><h1>Chat with PDF</h1><p>Explore your document with AI</p></div>
+            </div>
+            <label className="pdf-workspace-select"><span>Selected PDF</span>
+              <select value={selected.id} disabled={pending} onChange={(event) => { setSelectedId(event.target.value); setError(""); setQuestion(""); setView("chat"); }}>
                 {documents.map((doc) => <option value={doc.id} key={doc.id}>{doc.title}</option>)}
               </select>
             </label>
-            <button className="secondary-button" disabled={pending || !messages.length} onClick={() => { updateHistory(selected.id, []); setError(""); }}><Trash2 size={16} aria-hidden="true" /> Clear chat</button>
+          </header>
+          <div className="pdf-workspace-nav">
+            <div className="pdf-view-switch" aria-label="Workspace view">
+              <button aria-pressed={view === "chat"} onClick={() => setView("chat")}><MessageCircle size={16} aria-hidden="true" /> Chat</button>
+              <button aria-pressed={view === "summary"} onClick={() => setView("summary")}><BookOpen size={16} aria-hidden="true" /> Summary</button>
+            </div>
+            <button className="primary-button" onClick={() => setView("summary")}><BookOpen size={16} aria-hidden="true" /> Summarize PDF</button>
           </div>
-          <div className="chat-messages" aria-live="polite">
+          <div className="pdf-chat-view" hidden={view !== "chat"}>
+          <div className="pdf-chat-tools"><button className="secondary-button" disabled={pending || !messages.length} onClick={() => { updateHistory(selected.id, []); setError(""); }}><Trash2 size={16} aria-hidden="true" /> Clear chat</button></div>
+          <div className="chat-messages" ref={conversation} aria-live="polite">
             {!messages.length ? <div className="chat-empty"><MessageCircle size={26} aria-hidden="true" /><strong>Ask your first question</strong><p>Try asking about a topic or definition in this PDF.</p></div> : messages.map((message) => (
               <div key={message.id} className={`chat-message chat-${message.role}`}>
                 <strong>{message.role === "user" ? "You" : "ExplorePDF AI"}</strong>
@@ -134,6 +155,10 @@ export function ChatPanel({ documents, loading, storageError, initialDocumentId 
               <button className="primary-button" type="submit" disabled={!question.trim() || !consent || pending || !chunks.length || !sessionReady}><ArrowUp size={18} aria-hidden="true" /> Send</button>
             </div>
           </form>
+          </div>
+          <div className="pdf-summary-view" hidden={view !== "summary"} key={selected.id}>
+            <SummaryPanel documents={[selected]} loading={false} storageError="" initialDocumentId={selected.id} embedded />
+          </div>
         </section>
       )}
       {selected && sourcePage !== null ? <DocumentDetails document={selected} initialPage={sourcePage} onClose={() => setSourcePage(null)} /> : null}
