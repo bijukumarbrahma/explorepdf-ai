@@ -5,7 +5,7 @@ const OVERLAP = 300;
 export const MAX_CHUNKS = 5;
 export const MAX_CONTEXT_CHARS = CHUNK_SIZE * MAX_CHUNKS;
 
-export function chunkPages(pages: readonly string[]): TextChunk[] {
+export function chunkPages(pages: readonly string[], overlap = OVERLAP): TextChunk[] {
   const chunks: TextChunk[] = [];
   pages.forEach((text, pageIndex) => {
     const clean = text.trim();
@@ -19,7 +19,7 @@ export function chunkPages(pages: readonly string[]): TextChunk[] {
       }
       chunks.push({ id: `p${pageIndex + 1}-c${part++}`, page: pageIndex + 1, text: clean.slice(start, end) });
       if (end === clean.length) break;
-      start = Math.max(start + 1, end - OVERLAP);
+      start = Math.max(start + 1, end - overlap);
     }
   });
   return chunks;

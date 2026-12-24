@@ -46,7 +46,7 @@ export async function summarizePassages(chunks: TextChunk[], stage: "notes" | "s
       : "Summarize the supplied document passages or intermediate notes. Return a concise summary, up to five key takeaways and up to five important concepts with brief explanations. Use only the supplied content. For each item cite supporting passage IDs in chunkIds. Avoid page numbers in text.",
     prompt: JSON.stringify({ passages: chunks.map(({ id, text }) => ({ id, text })) }),
     maxOutputTokens: 1600,
-    maxRetries: 1,
+    maxRetries: 0,
     abortSignal: AbortSignal.timeout(45000),
   });
   function resolve(item: { text: string; chunkIds: string[] }): SummaryItem {

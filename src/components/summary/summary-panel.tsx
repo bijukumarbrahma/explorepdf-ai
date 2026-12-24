@@ -6,7 +6,7 @@ import { BookOpen, FileText, LoaderCircle } from "lucide-react";
 import type { LocalDocument } from "@/lib/pdf/types";
 import type { PdfSummary, SummaryItem } from "@/lib/summary/types";
 import { chunkPages } from "@/lib/rag/retrieval";
-import { summaryRequestCount } from "@/lib/summary/batching";
+import { summaryRequestCount, uniqueSummaryChunks } from "@/lib/summary/batching";
 import { generatePdfSummary } from "@/lib/summary/generate";
 import { DocumentDetails } from "@/components/pdf/document-details";
 
@@ -25,7 +25,7 @@ export function SummaryPanel({ documents, loading, storageError, initialDocument
   const [sourcePage, setSourcePage] = useState<number | null>(null);
   const controller = useRef<AbortController | null>(null);
   const selected = documents.find((document) => document.id === selectedId) ?? documents[0];
-  const count = useMemo(() => summaryRequestCount(chunkPages(selected?.pageTexts ?? []).length), [selected]);
+  const count = useMemo(() => summaryRequestCount(uniqueSummaryChunks(chunkPages(selected?.pageTexts ?? [], 0))), [selected]);
 
   useEffect(() => () => controller.current?.abort(), []);
 

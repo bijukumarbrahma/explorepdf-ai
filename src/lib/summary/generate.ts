@@ -1,5 +1,5 @@
 import { chunkPages, type TextChunk } from "../rag/retrieval";
-import { batches, expandSummary, makeNoteChunks } from "./batching";
+import { expandSummary, makeNoteChunks, summaryBatches, SUMMARY_MAX_REQUESTS, uniqueSummaryChunks } from "./batching";
 import type { PdfSummary, SummaryItem } from "./types";
 
 async function requestSummary(chunks: TextChunk[], stage: "notes" | "summary", signal: AbortSignal): Promise<PdfSummary> {
@@ -19,24 +19,27 @@ export async function generatePdfSummary(
   signal: AbortSignal,
   onProgress: (completed: number) => void,
 ): Promise<PdfSummary> {
-  let chunks = chunkPages(pages);
+  const chunks = uniqueSummaryChunks(chunkPages(pages, 0));
   if (!chunks.length) throw new Error("This PDF has no extractable text.");
+  const batches = summaryBatches(chunks);
+  if (batches.length > 1 && batches.length + 1 > SUMMARY_MAX_REQUESTS) {
+    throw new Error("This PDF exceeds the summary request limit. Please summarize a smaller portion of the document.");
+  }
   let completed = 0;
-  let sources: Map<string, import("../chat/types").Citation[]> | undefined;
-  while (chunks.length > 5) {
+  if (batches.length > 1) {
     const notes: SummaryItem[] = [];
-    for (const batch of batches(chunks)) {
+    for (const batch of batches) {
       const result = await requestSummary(batch, "notes", signal);
-      const note = sources ? expandSummary(result, sources).summary : result.summary;
-      notes.push(note);
+      notes.push(result.summary);
       onProgress(++completed);
     }
     const next = makeNoteChunks(notes);
     if (!next.chunks.length) throw new Error("The summary could not be linked to source pages.");
-    chunks = next.chunks;
-    sources = next.sources;
+    const result = await requestSummary(next.chunks, "summary", signal);
+    onProgress(++completed);
+    return expandSummary(result, next.sources);
   }
   const result = await requestSummary(chunks, "summary", signal);
   onProgress(++completed);
-  return sources ? expandSummary(result, sources) : result;
+  return result;
 }

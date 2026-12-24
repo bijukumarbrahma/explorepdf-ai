@@ -2,9 +2,35 @@ import type { Citation } from "../chat/types";
 import type { TextChunk } from "../rag/retrieval";
 import type { PdfSummary, SummaryItem } from "./types";
 
-export function batches<T>(items: readonly T[], size = 5): T[][] {
-  const result: T[][] = [];
-  for (let index = 0; index < items.length; index += size) result.push(items.slice(index, index + size));
+// Conservative character budget, well below Gemini's input window even for dense text.
+export const SUMMARY_MAX_CHARS = 120_000;
+export const SUMMARY_MAX_CHUNKS = 100;
+export const SUMMARY_MAX_REQUESTS = 16;
+
+export function uniqueSummaryChunks(chunks: readonly TextChunk[]): TextChunk[] {
+  const seen = new Set<string>();
+  return chunks.filter(({ text }) => {
+    const normalized = text.replace(/\s+/g, " ").trim();
+    if (seen.has(normalized)) return false;
+    seen.add(normalized);
+    return true;
+  });
+}
+
+export function summaryBatches(chunks: readonly TextChunk[]): TextChunk[][] {
+  const result: TextChunk[][] = [];
+  let batch: TextChunk[] = [];
+  let characters = 0;
+  for (const chunk of chunks) {
+    if (batch.length && (batch.length >= SUMMARY_MAX_CHUNKS || characters + chunk.text.length > SUMMARY_MAX_CHARS)) {
+      result.push(batch);
+      batch = [];
+      characters = 0;
+    }
+    batch.push(chunk);
+    characters += chunk.text.length;
+  }
+  if (batch.length) result.push(batch);
   return result;
 }
 
@@ -30,11 +56,7 @@ export function expandSummary(summary: PdfSummary, sources: Map<string, Citation
   return { summary: expand(summary.summary), takeaways: summary.takeaways.map(expand), concepts: summary.concepts.map(expand) };
 }
 
-export function summaryRequestCount(chunkCount: number): number {
-  let requests = 0;
-  while (chunkCount > 5) {
-    chunkCount = Math.ceil(chunkCount / 5);
-    requests += chunkCount;
-  }
-  return chunkCount ? requests + 1 : 0;
+export function summaryRequestCount(chunks: readonly TextChunk[]): number {
+  const count = summaryBatches(chunks).length;
+  return count > 1 ? count + 1 : count;
 }

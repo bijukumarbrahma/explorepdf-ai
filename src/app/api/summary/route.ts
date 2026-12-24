@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { summarizePassages } from "@/lib/ai/gemini";
-import { MAX_CHUNKS, MAX_CONTEXT_CHARS } from "@/lib/rag/retrieval";
+import { SUMMARY_MAX_CHARS, SUMMARY_MAX_CHUNKS } from "@/lib/summary/batching";
 
 const schema = z.object({
   stage: z.enum(["notes", "summary"]),
@@ -8,9 +8,9 @@ const schema = z.object({
     id: z.string().regex(/^p[1-9]\d*-c[1-9]\d*$/),
     page: z.number().int().positive(),
     text: z.string().min(1).max(3000),
-  })).min(1).max(MAX_CHUNKS),
+  })).min(1).max(SUMMARY_MAX_CHUNKS),
 }).refine(({ chunks }) =>
-  chunks.reduce((sum, chunk) => sum + chunk.text.length, 0) <= MAX_CONTEXT_CHARS &&
+  chunks.reduce((sum, chunk) => sum + chunk.text.length, 0) <= SUMMARY_MAX_CHARS &&
   new Set(chunks.map((chunk) => chunk.id)).size === chunks.length &&
   chunks.every((chunk) => chunk.id.startsWith(`p${chunk.page}-c`))
 );
