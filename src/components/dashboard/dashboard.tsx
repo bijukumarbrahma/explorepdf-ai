@@ -8,7 +8,7 @@ import { Sidebar } from "./sidebar";
 import { UploadCard } from "./upload-card";
 import { QuickActions } from "./quick-actions";
 import { DocumentCard } from "./document-card";
-import { PreviewDialog } from "./preview-dialog";
+import { StudyPanel } from "./study-panel";
 import { type NavigationItem, type StudyAction } from "./data";
 import { useDocuments } from "@/components/pdf/use-documents";
 import { UploadStatus } from "@/components/pdf/upload-status";
@@ -19,7 +19,6 @@ import { ChatPanel } from "@/components/chat/chat-panel";
 import { SummaryPanel } from "@/components/summary/summary-panel";
 
 type Preview =
-  | { kind: "action"; action: StudyAction }
   | { kind: "document" | "delete"; document: LocalDocument };
 
 export function Dashboard({ active = "Dashboard", initialQuery = "", initialDocumentId }: { active?: NavigationItem; initialQuery?: string; initialDocumentId?: string }) {
@@ -36,7 +35,7 @@ export function Dashboard({ active = "Dashboard", initialQuery = "", initialDocu
   function selectAction(action: StudyAction) {
     if (action.title === "Ask Questions") router.push("/chat");
     else if (action.title === "Summarize PDF") router.push("/summary");
-    else setPreview({ kind: "action", action });
+    else router.push(action.title === "Generate MCQs" ? "/mcqs" : "/flashcards");
   }
 
   function search(event: FormEvent<HTMLFormElement>) {
@@ -96,7 +95,7 @@ export function Dashboard({ active = "Dashboard", initialQuery = "", initialDocu
   return (
     <div className="workspace">
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <Sidebar active={active} open={menuOpen} onToggle={() => setMenuOpen(!menuOpen)} onNavigate={() => setMenuOpen(false)} />
+      <Sidebar active={active === "Generate MCQs" || active === "Create Flashcards" ? "Study Tools" : active} open={menuOpen} onToggle={() => setMenuOpen(!menuOpen)} onNavigate={() => setMenuOpen(false)} />
       <div className="workspace-body">
         <header className="topbar">
           <div className="breadcrumb"><LayoutGrid size={17} aria-hidden="true" /><span>Workspace</span><ChevronRight size={15} aria-hidden="true" /><strong>{active}</strong></div>
@@ -119,6 +118,8 @@ export function Dashboard({ active = "Dashboard", initialQuery = "", initialDocu
               {uploadArea()}
               {documentSection(false)}
             </>
+          ) : active === "Generate MCQs" || active === "Create Flashcards" ? (
+            <StudyPanel title={active} library={library} />
           ) : active === "AI Chat" ? (
             <ChatPanel documents={library.documents} loading={library.loading} storageError={library.storageError} initialDocumentId={initialDocumentId} />
           ) : active === "PDF Summary" ? (
@@ -138,11 +139,7 @@ export function Dashboard({ active = "Dashboard", initialQuery = "", initialDocu
           )}
         </main>
       </div>
-      {preview?.kind === "action" ? (
-        <PreviewDialog title={preview.action.title} onClose={() => setPreview(null)}>
-          <p>{preview.action.description}. This action will be available when AI features are connected.</p>
-        </PreviewDialog>
-      ) : preview?.kind === "document" ? (
+      {preview?.kind === "document" ? (
         <DocumentDetails document={preview.document} onClose={() => setPreview(null)} />
       ) : preview?.kind === "delete" ? (
         <DeleteDialog document={preview.document} onClose={() => setPreview(null)} onDelete={library.remove} />

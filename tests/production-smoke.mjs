@@ -42,7 +42,19 @@ try {
   assert.equal((await summaryPost({
     stage: "summary", chunks: [{ id: "p1-c1", page: 1, text: "A document passage." }],
   })).status, 503);
-  console.log("Production chat and summary pages, validation and missing-key responses passed.");
+  for (const [path, title] of [["mcqs", "Generate MCQs"], ["flashcards", "Create Flashcards"]]) {
+    const page = await fetch(`${base}/${path}`);
+    assert.equal(page.status, 200);
+    assert.ok((await page.text()).includes(title));
+  }
+  const study = (mode, chunks) => fetch(`${base}/api/study`, {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ mode, chunks }),
+  });
+  const passage = { id: "p2-c1", page: 2, text: "Study passage." };
+  assert.equal((await study("quiz", [{ ...passage, page: 1 }])).status, 400);
+  assert.equal((await study("cards", Array(11).fill(passage))).status, 400);
+  for (const mode of ["quiz", "cards"]) assert.equal((await study(mode, [passage])).status, 503);
+  console.log("Chat, summary and study smoke tests passed.");
 } finally {
   server.kill();
 }

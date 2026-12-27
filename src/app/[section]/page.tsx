@@ -7,6 +7,8 @@ const sections: Record<string, NavigationItem> = {
   chat: "AI Chat",
   summary: "PDF Summary",
   study: "Study Tools",
+  mcqs: "Generate MCQs",
+  flashcards: "Create Flashcards",
   settings: "Settings",
 };
 

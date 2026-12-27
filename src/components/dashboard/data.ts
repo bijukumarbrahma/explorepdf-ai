@@ -16,7 +16,7 @@ export const navigation = [
   { label: "Settings", icon: Settings, href: "/settings" },
 ] as const;
 
-export type NavigationItem = (typeof navigation)[number]["label"] | "PDF Summary";
+export type NavigationItem = (typeof navigation)[number]["label"] | "PDF Summary" | "Generate MCQs" | "Create Flashcards";
 
 export const actions = [
   {
