@@ -11,6 +11,7 @@
     "predev": "node scripts/copy-pdf-assets.mjs",
     "prebuild": "node scripts/copy-pdf-assets.mjs",
     "test": "node --experimental-strip-types --test tests/retrieval.test.mjs tests/summary.test.mjs tests/study.test.mjs",
+    "test:study:live": "node tests/study-live.mjs",
     "test:smoke": "node tests/production-smoke.mjs"
   },
   "dependencies": {
@@ -30,6 +31,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "playwright-core": "1.66.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }

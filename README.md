@@ -49,6 +49,8 @@ Browse for or drag in one PDF up to 25 MB. PDF.js extracts text and renders a fi
 
 ## Checks
 
+To test the public ExplorePDF AI deployment with Google Chrome installed, run `npm run test:study:live`. This optional check creates a two-page sample PDF in memory, uploads it in an isolated session and uses two live Gemini requests against the production quota. It prints the generated items for manual review. The regular checks below do not call Gemini.
+
 ```bash
 npm test
 npm run lint
