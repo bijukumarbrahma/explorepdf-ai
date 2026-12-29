@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 const browser = await chromium.launch({ channel: "chrome" });
 try {
-  const page = await browser.newPage({ baseURL: "https://explorepdf-ai.vercel.app" });
+  const page = await browser.newPage({ baseURL: process.env.STUDY_TEST_URL || "https://explorepdf-ai.vercel.app" });
   page.setDefaultTimeout(15000);
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
@@ -42,7 +42,14 @@ try {
         assert.equal(item.choices.length, 4);
         const option = item.choices.indexOf(item.answer);
         assert.ok(option >= 0);
-        await button(`${String.fromCharCode(65 + option)}. ${item.answer}`).click();
+        const options = page.getByRole("radio");
+        assert.equal(await options.count(), 4);
+        assert.ok(await button("Check answer").isDisabled());
+        await options.nth((option + 1) % 4).check();
+        await options.nth(option).check();
+        assert.equal(await page.locator(".summary-item").count(), 0);
+        await button("Check answer").click();
+        assert.ok(await options.first().isDisabled());
       }
       else await button("Reveal answer").click();
       assert.ok([1, 2].includes(item.page));
@@ -56,6 +63,13 @@ try {
     }
     if (path === "mcqs") await page.getByText(`Final score ${data.items.length} / ${data.items.length}`).waitFor();
     await button("Practice again").click();
+    if (path === "mcqs") {
+      const first = data.items[0];
+      await page.getByRole("radio").nth((first.choices.indexOf(first.answer) + 1) % 4).check();
+      await button("Check answer").click();
+      await page.getByText("Incorrect. The correct answer is").waitFor();
+      await page.getByText(`Score 0 / ${data.items.length}`, { exact: true }).waitFor();
+    }
     assert.equal(calls - before, 1);
     console.log(path, "citations and practice passed");
   }

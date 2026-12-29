@@ -66,7 +66,7 @@ export function StudyPanel({ title, library }: {
             {!chunks.length ? <p className="upload-error">This PDF has no extractable text. Choose another PDF.</p> : <>
               <label className="consent-label"><input type="checkbox" checked={consent} disabled={busy}
                 onChange={event => setConsent(event.target.checked)} />
-                I agree to send up to ten sampled PDF passages to Google Gemini in one request.</label>
+                I agree to send up to ten sampled PDF passages to Google Gemini.{quiz && " A temporary failure may trigger one retry."}</label>
               <button className="primary-button self-start" disabled={!consent || busy} onClick={generate}>
                 {busy ? <LoaderCircle className="spinner" size={17} /> : <Icon size={17} />}
                 {busy ? "Generating…" : title}
@@ -84,6 +84,7 @@ function Practice({ items, onSource, onReset }: {
 }) {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<string[]>([]);
+  const [selection, setSelection] = useState("");
   const item = items[index];
   const quiz = item.choices.length > 0;
   const answer = answers[index];
@@ -96,23 +97,29 @@ function Practice({ items, onSource, onReset }: {
       {quiz && <span>Score {score} / {items.length}</span>}
     </div>
     <h2 aria-live="polite" className="text-xl font-semibold wrap-anywhere">{item.question}</h2>
-    {quiz ? <div className="grid gap-3">{item.choices.map((choice, i) =>
-      <button key={choice} disabled={!!answer} onClick={() => setAnswers([...answers, choice])}
-        className={`rounded-xl border p-4 text-left wrap-anywhere disabled:opacity-100 ${answer && choice === item.answer
+    {quiz ? <fieldset className="grid gap-3" disabled={!!answer}>
+      <legend className="sr-only">Select one answer</legend>
+      {item.choices.map((choice, i) =>
+      <label key={choice}
+        className={`flex items-start gap-3 rounded-xl border p-4 wrap-anywhere ${answer && choice === item.answer
           ? "border-emerald-500 bg-emerald-50" : choice === answer ? "border-rose-400 bg-rose-50"
-          : "border-slate-200 enabled:hover:bg-violet-50"}`}>
-        <strong>{String.fromCharCode(65 + i)}. </strong>{choice}
-      </button>)}</div>
+          : selection === choice ? "border-violet-600 bg-violet-50" : "border-slate-200"} ${answer ? "" : "cursor-pointer hover:border-violet-400"}`}>
+        <input type="radio" name="choice" className="mt-1.5 accent-violet-700" checked={selection === choice} onChange={() => setSelection(choice)} />
+        <span><strong>{String.fromCharCode(65 + i)}. </strong>{choice}</span>
+      </label>)}</fieldset>
       : !answer && <button className="primary-button self-start" onClick={() => setAnswers([...answers, item.answer])}>Reveal answer</button>}
     {answer && <div className="summary-item" role="status">
-      <strong>{quiz ? answer === item.answer ? "Correct" : "Correct answer" : "Answer"}</strong>
+      <strong>{quiz ? answer === item.answer ? "Correct" : "Incorrect. The correct answer is" : "Answer"}</strong>
       <p>{item.answer}</p>
       <button className="citation-button mt-3" onClick={() => onSource(item.page)}>Page {item.page}</button>
       {last && <p className="mt-3 font-semibold">{quiz ? `Final score ${score} / ${items.length}` : "All cards reviewed"}</p>}
     </div>}
     <div className="flex flex-wrap justify-between gap-3">
       <button className="secondary-button" onClick={onReset}>New set</button>
+      {quiz && !answer && <button className="primary-button" disabled={!selection}
+        onClick={() => setAnswers([...answers, selection])}>Check answer</button>}
       {answer && <button className="primary-button" onClick={() => {
+        setSelection("");
         if (last) { setIndex(0); setAnswers([]); } else setIndex(index + 1);
       }}>{last ? "Practice again" : quiz ? "Next question" : "Next card"}</button>}
     </div>
