@@ -3,7 +3,8 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronRight, Search, ArrowRight, LayoutGrid, Sparkles, FileText } from "lucide-react";
+import { ArrowLeft, ChevronRight, Search, ArrowRight, LayoutGrid, Sparkles, FileText } from "lucide-react";
+import { Brand } from "./brand";
 import { Sidebar } from "./sidebar";
 import { UploadCard } from "./upload-card";
 import { QuickActions } from "./quick-actions";
@@ -92,10 +93,29 @@ export function Dashboard({ active = "Dashboard", initialQuery = "", initialDocu
     );
   }
 
+  if (active === "AI Chat" || active === "PDF Summary" || active === "Generate MCQs" || active === "Create Flashcards") {
+    const panelProps = { documents: library.documents, loading: library.loading, storageError: library.storageError, initialDocumentId };
+    return (
+      <div className="tool-page">
+        <a className="skip-link" href="#main-content">Skip to content</a>
+        <header className="tool-bar">
+          <Link href="/" className="text-link"><ArrowLeft size={17} aria-hidden="true" /> Dashboard</Link>
+          <Brand />
+          <Link href="/documents" className="text-link"><FileText size={16} aria-hidden="true" /> My Documents</Link>
+        </header>
+        <main id="main-content" className="tool-content">
+          {active === "AI Chat" ? <ChatPanel {...panelProps} />
+            : active === "PDF Summary" ? <SummaryPanel {...panelProps} />
+            : <StudyPanel title={active} library={library} />}
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="workspace">
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <Sidebar active={active === "Generate MCQs" || active === "Create Flashcards" ? "Study Tools" : active} open={menuOpen} onToggle={() => setMenuOpen(!menuOpen)} onNavigate={() => setMenuOpen(false)} />
+      <Sidebar active={active} open={menuOpen} onToggle={() => setMenuOpen(!menuOpen)} onNavigate={() => setMenuOpen(false)} />
       <div className="workspace-body">
         <header className="topbar">
           <div className="breadcrumb"><LayoutGrid size={17} aria-hidden="true" /><span>Workspace</span><ChevronRight size={15} aria-hidden="true" /><strong>{active}</strong></div>
@@ -118,12 +138,6 @@ export function Dashboard({ active = "Dashboard", initialQuery = "", initialDocu
               {uploadArea()}
               {documentSection(false)}
             </>
-          ) : active === "Generate MCQs" || active === "Create Flashcards" ? (
-            <StudyPanel title={active} library={library} />
-          ) : active === "AI Chat" ? (
-            <ChatPanel documents={library.documents} loading={library.loading} storageError={library.storageError} initialDocumentId={initialDocumentId} />
-          ) : active === "PDF Summary" ? (
-            <SummaryPanel documents={library.documents} loading={library.loading} storageError={library.storageError} initialDocumentId={initialDocumentId} />
           ) : (
             <>
               <div className="welcome"><h1>{active}</h1><p>Your {active.toLowerCase()} workspace.</p></div>
