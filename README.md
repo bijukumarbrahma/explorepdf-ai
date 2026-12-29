@@ -27,6 +27,10 @@ The browser splits extracted text into overlapping, page-specific chunks and ran
 
 Chat history is stored in browser session storage per document. PDFs and extracted text remain in IndexedDB. Google receives the selected excerpts when chat is used. Google pricing and free-tier terms can change. See [Google pricing](https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite).
 
+## Server fallback
+
+Each generation uses the primary model first. A rate limit, transient error or incomplete response can trigger one backup attempt within the same 45-second deadline. The backup uses the existing credential unless an authorized alternate credential is configured as AI_BACKUP_KEY on the server. Keys in the same project share quotas. This does not increase the context window.
+
 ## PDF summaries
 
 Choose **Summarize PDF** on the dashboard or open a document and select **Summarize this PDF**. Select a stored document, review the estimated request count and acknowledge the Google data-sharing notice before generating.
@@ -49,7 +53,7 @@ Browse for or drag in one PDF up to 25 MB. PDF.js extracts text and renders a fi
 
 ## Checks
 
-To test the public ExplorePDF AI deployment with Google Chrome installed, run `npm run test:study:live`. This optional check creates a two-page sample PDF in memory, uploads it in an isolated session and normally uses two live Gemini requests against the production quota. Quiz generation can retry once on temporary failures, for a maximum of three requests across both tools. It prints the generated items for manual review. The regular checks below do not call Gemini.
+To test the public ExplorePDF AI deployment with Google Chrome installed, run `npm run test:study:live`. This optional check creates a two-page sample PDF in memory, uploads it in an isolated session and normally uses two live Gemini requests against the production quota. Each tool can make one fallback attempt on temporary failures, for a maximum of four requests across both tools. It prints the generated items for manual review. The regular checks below do not call Gemini.
 
 ```bash
 npm test

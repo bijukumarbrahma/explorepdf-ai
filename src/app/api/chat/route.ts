@@ -1,3 +1,4 @@
+import { runWithFallback, serviceError } from "@/lib/ai/fallback";
 import { z } from "zod";
 import { answerQuestion } from "@/lib/ai/gemini";
 import { MAX_CHUNKS, MAX_CONTEXT_CHARS } from "@/lib/rag/retrieval";
@@ -26,11 +27,14 @@ export async function POST(request: Request) {
   const parsed = requestSchema.safeParse(body);
   if (!parsed.success) return Response.json({ error: "Invalid question or document excerpts." }, { status: 400 });
   if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
-    return Response.json({ error: "Gemini is not configured. Add the server API key and restart the app." }, { status: 503 });
+    return Response.json({ error: "This tool is temporarily unavailable." }, { status: 503 });
   }
   try {
-    return Response.json(await answerQuestion(parsed.data.question, parsed.data.chunks, parsed.data.previousQuestion));
-  } catch {
-    return Response.json({ error: "Gemini could not answer right now. Please try again later." }, { status: 502 });
+    const result = await runWithFallback(request.signal, (backup, signal) =>
+      answerQuestion(parsed.data.question, parsed.data.chunks, parsed.data.previousQuestion, signal, backup)
+    );
+    return Response.json(result);
+  } catch (error) {
+    return serviceError(error);
   }
 }

@@ -1,5 +1,27 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { APICallError } from "ai";
+import { runWithFallback, serviceError } from "../src/lib/ai/fallback.ts";
+
+test("temporary errors switch once and do not expose provider messages", async () => {
+  for (const statusCode of [429, 503, 403]) {
+    const calls = [];
+    const error = new APICallError({ statusCode, message: "private detail", url: "https://example.com", requestBodyValues: {} });
+    await assert.rejects(runWithFallback(new AbortController().signal, async backup => {
+      calls.push(backup);
+      throw error;
+    }));
+    assert.deepEqual(calls, statusCode === 403 ? [false] : [false, true]);
+    const response = serviceError(error);
+    assert.doesNotMatch(await response.text(), /private detail|google|gemini|api key/i);
+  }
+});
+
+test("a successful primary request never calls the backup", async () => {
+  const calls = [];
+  await runWithFallback(new AbortController().signal, async backup => calls.push(backup));
+  assert.deepEqual(calls, [false]);
+});
 import { buildSet, samplePassages } from "../src/lib/study.ts";
 
 const chunks = Array.from({ length: 50 }, (_, i) => ({ page: i + 1, id: `p${i + 1}-c1`, text: "Passage" }));

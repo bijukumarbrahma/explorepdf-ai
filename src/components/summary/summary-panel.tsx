@@ -84,8 +84,8 @@ export function SummaryPanel({ documents, loading, storageError, initialDocument
               <Link className="text-link" href={{ pathname: "/chat", query: { document: selected.id } }}>Chat with PDF</Link>
             </div>
             <div className="chat-form">
-              <p className="summary-info">{count ? `This summary may use about ${count} Gemini request${count === 1 ? "" : "s"}.` : "This PDF has no extractable text. Image-only pages require OCR."}</p>
-              <label className="consent-label"><input type="checkbox" checked={consent} disabled={running} onChange={(event) => setConsent(event.target.checked)} /> I understand that PDF excerpts and intermediate summaries are sent to Google Gemini.</label>
+              <p className="summary-info">{count ? `This summary takes ${count} step${count === 1 ? "" : "s"}.` : "This PDF has no extractable text. Image-only pages require OCR."}</p>
+              <label className="consent-label"><input type="checkbox" checked={consent} disabled={running} onChange={(event) => setConsent(event.target.checked)} /> I understand that PDF excerpts and intermediate summaries are sent to an external AI service for processing.</label>
               <div className="summary-actions">
                 <button className="primary-button" disabled={!consent || running || !count} onClick={generate}>
                   {running ? <LoaderCircle className="spinner" size={17} aria-hidden="true" /> : <BookOpen size={17} aria-hidden="true" />}
@@ -93,7 +93,7 @@ export function SummaryPanel({ documents, loading, storageError, initialDocument
                 </button>
                 {running ? <button className="secondary-button" onClick={() => controller.current?.abort()}>Cancel</button> : null}
               </div>
-              {running ? <div className="upload-status" role="status"><div className="progress-label">Completed {completed} of about {count} requests</div><progress value={completed} max={count} aria-label="Summary progress" /></div> : null}
+              {running ? <div className="upload-status" role="status"><div className="progress-label">Completed {completed} of {count} steps</div><progress value={completed} max={count} aria-label="Summary progress" /></div> : null}
               {error ? <p className="upload-error" role="alert">{error}</p> : null}
             </div>
           </section>

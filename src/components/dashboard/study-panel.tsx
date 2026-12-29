@@ -66,7 +66,7 @@ export function StudyPanel({ title, library }: {
             {!chunks.length ? <p className="upload-error">This PDF has no extractable text. Choose another PDF.</p> : <>
               <label className="consent-label"><input type="checkbox" checked={consent} disabled={busy}
                 onChange={event => setConsent(event.target.checked)} />
-                I agree to send up to ten sampled PDF passages to Google Gemini.{quiz && " A temporary failure may trigger one retry."}</label>
+                I agree to send up to ten sampled PDF passages to an external AI service for processing.</label>
               <button className="primary-button self-start" disabled={!consent || busy} onClick={generate}>
                 {busy ? <LoaderCircle className="spinner" size={17} /> : <Icon size={17} />}
                 {busy ? "Generating…" : title}

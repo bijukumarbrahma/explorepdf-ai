@@ -140,7 +140,7 @@ export function ChatPanel({ documents, loading, storageError, initialDocumentId 
             {pending ? <p className="chat-loading" role="status"><LoaderCircle size={18} className="spinner" aria-hidden="true" /> Finding an answer…</p> : null}
           </div>
           <form className="chat-form" onSubmit={send}>
-            <label className="consent-label"><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} /> I understand that my question, relevant PDF excerpts and sometimes my previous question are sent to Google Gemini.</label>
+            <label className="consent-label"><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} /> I understand that my question, relevant PDF excerpts and sometimes my previous question are sent to an external AI service for processing.</label>
             {!chunks.length ? <p className="upload-error">This PDF has no extractable text. Scanned pages require OCR, which is unavailable.</p> : null}
             {error ? <p className="upload-error" role="alert">{error}</p> : null}
             <div className="chat-input-row">
